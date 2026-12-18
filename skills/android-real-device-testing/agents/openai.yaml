@@ -1,0 +1,4 @@
+interface:
+  display_name: "Android Real Device Testing"
+  short_description: "Android 真机 UI 自动化、需求验收与证据采集"
+  default_prompt: "Use $android-real-device-testing 按需求与 UI 原型在 Android 真机上完整测试并输出结果与可提 Bug。"

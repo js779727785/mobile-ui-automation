@@ -1,0 +1,20 @@
+{
+  "capabilities": {
+    "alwaysMatch": {
+      "platformName": "iOS",
+      "appium:automationName": "XCUITest",
+      "appium:udid": "<UDID>",
+      "appium:bundleId": "<BUNDLE_ID>",
+      "appium:xcodeOrgId": "<TEAM_ID>",
+      "appium:xcodeSigningId": "Apple Development",
+      "appium:updatedWDABundleId": "<WDA_BUNDLE_ID>",
+      "appium:usePrebuiltWDA": false,
+      "appium:useNewWDA": false,
+      "appium:allowProvisioningDeviceRegistration": true,
+      "appium:wdaLaunchTimeout": 300000,
+      "appium:wdaConnectionTimeout": 300000,
+      "appium:newCommandTimeout": 3600,
+      "appium:showXcodeLog": true
+    }
+  }
+}

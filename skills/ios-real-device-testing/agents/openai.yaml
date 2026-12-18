@@ -1,0 +1,4 @@
+interface:
+  display_name: "iOS Real Device Testing"
+  short_description: "iPhone 真机 Appium/WDA UI 自动化、需求验收与排障"
+  default_prompt: "Use $ios-real-device-testing 按需求与 UI 原型在 iPhone 真机上完整测试并输出结果与可提 Bug。"

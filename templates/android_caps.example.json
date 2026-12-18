@@ -1,0 +1,13 @@
+{
+  "capabilities": {
+    "alwaysMatch": {
+      "platformName": "Android",
+      "appium:automationName": "UiAutomator2",
+      "appium:udid": "<SERIAL>",
+      "appium:appPackage": "<APP_PACKAGE>",
+      "appium:appActivity": "<APP_ACTIVITY>",
+      "appium:noReset": true,
+      "appium:newCommandTimeout": 3600
+    }
+  }
+}

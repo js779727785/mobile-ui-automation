@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile UI Automation"
+  short_description: "Android/iOS 真机自动化环境准备、平台路由与通用需求测试"
+  default_prompt: "Use $mobile-ui-automation 检查本机 Android/iOS 真机自动化环境，并按需求与 UI 原型执行真机测试。"
