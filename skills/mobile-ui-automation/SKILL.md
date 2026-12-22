@@ -26,7 +26,7 @@ metadata:
 
 执行顺序：
 
-1. 先运行 `doctor.sh`，把 `[FAIL]`（缺少工具/驱动）与 `[ACTION]`（需要人工完成的步骤）分开。
+1. 先运行 `doctor.sh`，把 `[FAIL]`（缺少工具/驱动）与 `[ACTION]`（需要人工完成的步骤）分开；后续任何启动或建会话错误都要映射回具体 `[FAIL]`/`[ACTION]` 项，明确告诉用户还差什么、需要执行什么，不能只报泛化失败。
 2. 能自动安装的用 `bootstrap-macos.sh` 或 `./install.sh`；不能自动化的必须在结果里列明并请用户完成：
    - Xcode 从 App Store 安装并首次启动、Xcode → Settings → Accounts 登录 Apple ID、确认 Team ID；
    - iPhone USB 连接、解锁、信任此电脑、开启开发者模式；首次安装 WDA 后信任开发者证书；

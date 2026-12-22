@@ -11,6 +11,8 @@ metadata:
 
 用户明确要求「Android 真机测试 / 按需求验证 Android 实现 / 连上真机发需求和 UI 地址」时使用。默认范围是用户给出的全部需求与 UI 原型，而不是只跑几个冒烟点。
 
+显式触发：`用 $android-real-device-testing 跑 Android 真机测试`，或直接说「Android 真机已连，按这份 PRD 和 UI 地址完整测试」。
+
 开测前按需收集（缺失且影响执行时再问）：
 
 - 设备：`adb devices` 确认真机或模拟器；`adb_ui.py info` 记录型号、Android 版本、分辨率和包版本。
@@ -22,6 +24,17 @@ metadata:
 环境未准备好时，优先使用仓库内的 `mobile-ui-automation` 环境检查/安装脚本（见 `docs/macos-prerequisites.md` 或 `skills/mobile-ui-automation/scripts/`）。
 
 授权边界：默认只读测试并采集证据；不改仓库、不创建或关闭外部工单，除非用户明确要求；不产生真实扣费。
+
+## 0. 启动前置检查与缺失项提示（强制）
+
+开始任何设备操作前，先运行 `mobile-ui-automation` 的 `scripts/doctor.sh` 或 `python3 scripts/adb_ui.py devices`，并先输出一个“前置检查”清单：已满足项标 ✅；缺失项标 ❌，并写明“为什么阻塞 + 用户需要执行的具体操作 + 一次性/每次开测前”；建议项标 ⚠️。任何启动错误都必须映射到具体前置项后再报错，不能只输出泛化失败。
+
+常见错误映射：
+
+- `adb devices` 无设备或状态为 `unauthorized` → 提示用户打开 USB 调试，并在手机上确认「允许 USB 调试」。
+- `adb_ui.py devices` 失败 → 检查 `adb` 是否安装、USB 线是否支持数据传输、设备是否解锁。
+- 未找到 App 或包名 → 提示用户安装对应测试包，或提供正确包名。
+- 缺少账号、环境、PRD 或 UI 地址 → 直接向用户索要，不猜测；账号与验证码不写入报告、记忆或仓库。
 
 ## 1. 验收基线
 

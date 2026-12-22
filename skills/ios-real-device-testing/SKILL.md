@@ -11,6 +11,8 @@ metadata:
 
 用户明确要求「iPhone/iOS 真机测试 / 按需求验证 iOS 实现 / 连上真机发需求和 UI 地址」时使用。默认范围是用户给出的全部需求与 UI 原型，而不是只跑几个冒烟点。
 
+显式触发：`用 $ios-real-device-testing 跑 iPhone 真机测试`，或直接说「iPhone 真机已连，按这份 PRD 和 UI 地址完整测试」。
+
 开测前按需收集：
 
 - 设备：`xcrun devicectl list devices` 确认 iPhone 已连接；记录型号、iOS 版本、UDID。
@@ -22,6 +24,20 @@ metadata:
 环境未就绪时，先使用 `mobile-ui-automation` 的 `scripts/doctor.sh` / `scripts/bootstrap-macos.sh`，并按 `references/ios-appium-setup.md` 处理需要人工完成的步骤（Xcode 登录、设备信任、Automation Mode、首次 WDA 信任）。
 
 授权边界：默认只读测试并采集证据；不改仓库、不创建或关闭外部工单，除非用户明确要求；不产生真实扣费。
+
+## 0. 启动前置检查与缺失项提示（强制）
+
+开始任何设备操作前，先运行 `mobile-ui-automation` 的 `scripts/doctor.sh`（或按本节逐项检查），并先输出一个“前置检查”清单：已满足项标 ✅；缺失项标 ❌，并写明“为什么阻塞 + 用户需要执行的具体命令或 GUI 步骤 + 一次性/每次开测前”；建议项标 ⚠️ 并说明是否可回退。任何启动或建会话错误都必须映射到具体前置项后再报错，不能只输出泛化失败。
+
+常见错误映射：
+
+- `Timed out while enabling automation mode` / `xcodebuild exit 65` → Automation Mode 未开启：提示用户执行 `sudo /usr/bin/automationmodetool enable-automationmode-without-authentication`。
+- WDA 签名/团队失败 → 提示用户在 Xcode → Settings（⌘,）→ Accounts 确认本机账号团队 ID，并让 caps 的 `xcodeOrgId` 使用该团队。
+- 设备提示「不受信任的开发者」→ 提示用户在 iPhone：设置 → 通用 → VPN 与设备管理 → 信任开发者证书；caps 必须保持 `useNewWDA: false`。
+- `No tunnel found` / `totalTunnels=0` → 设备解锁后重启 `sudo appium driver run xcuitest tunnel-creation`，并说明无隧道时可回退 `appium-ios-device`。
+- Appium 未启动或无 `xcuitest` → 提示启动 `appium --port 4723 --log-level info`，用 `appium driver list --installed` 检查驱动。
+- 设备未连接/锁屏 → 提示解锁并信任电脑，用 `xcrun devicectl list devices`、`xcrun devicectl device info details/lockState` 复核。
+- 缺少账号、环境、PRD 或 UI 地址 → 直接向用户索要，不猜测；账号与验证码不写入报告、记忆或仓库。
 
 ## 1. 环境前置（关键项）
 
