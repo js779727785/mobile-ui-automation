@@ -1,0 +1,6 @@
+interface:
+  display_name: "Plane Bug Check"
+  short_description: "Read, summarize, verify and close Plane bugs"
+  default_prompt: "Use $plane-bug-check to list my bugs in the grouped status/priority format. For aggregation or progress requests, refresh Plane and use the fixed bug-summary format with the latest summary paragraph, requirement/platform summary table, and snapshot-change bullets. For tests or retests, group results by Plane issue, state which bugs are 可关闭 and which 仍有问题, and place each issue's residual rows in its own 9-column table. When filing newly found bugs after explicit confirmation, use three categories per requirement and the seven-column table; keep each 功能交互 root cause as a separate bug, and file one 埋点 or 多语言 summary bug per requirement × affected platform without merging across platforms. Close or change Plane state only when explicitly requested."
+policy:
+  allow_implicit_invocation: true

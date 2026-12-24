@@ -1,0 +1,4 @@
+interface:
+  display_name: "飞书问题转 Plane Bug"
+  short_description: "把飞书问题表按需求三类拆成 Plane 工单，按平台询问负责人并提单核验"
+  default_prompt: "用 $feishu-bugs-to-plane 把这份飞书问题文档转成 Plane Bug；按需求分功能交互/埋点/多语言，功能交互逐根因、埋点与多语言按需求×端汇总，整理后问我各平台提给谁。"

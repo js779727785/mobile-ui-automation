@@ -1,0 +1,23 @@
+{
+  "description": "Example tracking spec: event -> expected public/private parameters (empty array means key presence only).",
+  "events": [
+    {
+      "group": "1.1 Entry",
+      "event": "example_page_show",
+      "public_params": {"entry_source": ["home", "search"]},
+      "params": {"page_id": [], "is_valid": ["true", "false"]}
+    },
+    {
+      "group": "1.2 Interaction",
+      "event": "example_item_click",
+      "trigger": "after the item is visible and the user taps it",
+      "dedup": "one event per item click",
+      "params": {"item_id": [], "source_page": []}
+    },
+    {
+      "group": "1.3 Result",
+      "event": "example_result_show",
+      "params": {"request_id": [], "result": ["success", "failed"]}
+    }
+  ]
+}

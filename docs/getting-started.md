@@ -21,7 +21,7 @@ cd mobile-ui-automation
 `./install.sh` 会：
 
 1. 运行 `bootstrap-macos.sh`：检查/安装 Homebrew 的 `node`、`android-platform-tools`，npm 全局 `appium`，以及 Appium drivers `uiautomator2`、`xcuitest`；
-2. 运行 `scripts/install-skills.sh`：把 `skills/` 下的三个 skill 安装到 Codex skills 目录（默认跳过已存在的同名 skill，避免覆盖本地定制）；
+2. 运行 `scripts/install-skills.sh`：把 `skills/` 下的 9 个 skill（3 个平台/环境技能 + 6 个测试流程技能）安装到 Codex skills 目录（默认跳过已存在的同名 skill，避免覆盖本地定制）；
 3. 运行 `doctor.sh`：输出环境状态与仍需人工完成的 `[ACTION]`。
 
 常用选项：
@@ -49,6 +49,25 @@ cd mobile-ui-automation
 ```
 
 已有同名 skill 默认跳过，并在 `--force` 时先备份到 `<dest>/.backup/<skill>-<timestamp>`。安装完成后请新开一个 Codex 对话，让 skills 被发现。
+
+### 从本机 Codex skills 同步回仓库
+
+如果在本机 Codex 更新了 skill，使用同步器把脱敏后的版本写回本仓库：
+
+```bash
+./scripts/sync-codex-skills.sh --dry-run
+./scripts/sync-codex-skills.sh --stage /tmp/skill-sync-review
+./scripts/sync-codex-skills.sh --apply
+./scripts/sync-codex-skills.sh --apply --force
+./scripts/sync-codex-skills.sh --apply --force --only android-real-device-testing
+```
+
+- 默认同步 6 个流程 skill：`remaining-issues-report`、`feishu-bugs-to-plane`、`audit-requirement-implementation`、`neotest-tracking-gap-audit`、`plane-bug-check`、`plane-bug-retest-automation`。
+- 3 个平台/环境 skill（`mobile-ui-automation`、`android-real-device-testing`、`ios-real-device-testing`）需显式 `--only` 同步。
+- 同步器会移除邮箱、本机路径、日期、非公开 URL、UUID、飞书 ID、工单号、验证码和私有 denylist 词；硬密钥或脱敏残留会直接阻断写入。
+- 已有仓库文件与脱敏源不一致时，`--apply` 默认拒绝覆盖。先 `--stage` 到仓库外目录，人工对比并合并差异，再决定是否使用 `--apply --force`；不要用内部默认值覆盖仓库中已泛化的脚本实现。
+- 私有 denylist 默认位于 `${CODEX_HOME:-~/.codex}/private/skill-sync-denylist.txt`，仅本机使用，不提交、不打印内容。
+- `--apply`/`--apply --force` 写入后会自动执行 `./scripts/validate-repo.sh`。同步后人工复核 diff，确认能力、流程和安全闸门未减少。
 
 ## 3. 完成一次性人工步骤
 
@@ -128,7 +147,7 @@ python3 skills/ios-real-device-testing/scripts/ios_ui.py delete-session
 
 ```text
 用 $android-real-device-testing 按下面需求在 Android 真机上测试，先跑核心冒烟并同步结论，
-再完整测试，最后输出测试基线、分 PRD 覆盖表、9 列问题清单和可提 Bug 摘要。
+再完整测试，最后输出测试基线、分 PRD 覆盖表、问题清单（默认 9 列；需求验收三类模式 7 列）和可提 Bug 摘要。
 PRD: <链接/文件>
 UI: <Figma/HTML/图片>
 App 包名: <APP_PACKAGE>
@@ -143,7 +162,19 @@ Bundle ID: <BUNDLE_ID>
 
 按需求测试的通用规则与输出格式见 [requirement-testing-workflow.md](requirement-testing-workflow.md)。
 
-## 7. 更新与维护
+## 7. 运行时配置与外部依赖
+
+skills 不保存账号、验证码、token、内部地址或负责人。缺少输入时会在当次对话询问；非敏感 Plane 配置可放在本地 `config.env`，token 单独存放：
+
+```bash
+mkdir -p "${CODEX_HOME:-$HOME/.codex}/plane"
+cp config/plane.env.example "${CODEX_HOME:-$HOME/.codex}/plane/config.env"
+chmod 600 "${CODEX_HOME:-$HOME/.codex}/plane/config.env"
+```
+
+详见 [runtime-inputs.md](runtime-inputs.md)。埋点的运行时日志核验需要用户提供外部追踪适配器和日志查询脚本，仓库不内置任何公司内部依赖。
+
+## 8. 更新与维护
 
 ```bash
 git pull

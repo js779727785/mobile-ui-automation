@@ -1,0 +1,3 @@
+interface:
+  display_name: "剩余问题清单"
+  short_description: "列剩余问题/风险时按 bug 分节列 9 列表；需求验收三类模式用 7 列，埋点/多语言按需求×端汇总"

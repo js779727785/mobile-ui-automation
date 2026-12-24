@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "mode": "retest",
+    "requirement_url": "<REQUIREMENT_URL>",
+    "requirement_revision": "1",
+    "requirement_read_at": "YYYY-MM-DD HH:MM TZ",
+    "platforms": ["Android"],
+    "repositories": {
+      "Android": "<ANDROID_REPO>@<COMMIT_SHA>"
+    },
+    "evidence_boundary": "static code only; no SLS, device, or deployment verification",
+    "audit_rounds": [
+      {
+        "round": "pass_1",
+        "scope": "requirement matrix, event existence, public/private params, trigger, dedup",
+        "new_issue_count": 1,
+        "merged_issue_count": 0,
+        "rejected_candidate_count": 0,
+        "notes": "first pass found one missing parameter"
+      },
+      {
+        "round": "adversarial_pass",
+        "scope": "all call sites, guards, cancel/back/retry/re-entry, ID lifecycle, other entries",
+        "new_issue_count": 0,
+        "merged_issue_count": 0,
+        "rejected_candidate_count": 0,
+        "notes": "no additional root cause in this sample"
+      },
+      {
+        "round": "final_reconcile",
+        "scope": "final serializer payload, enum semantics, previous issue regression, discovery counts",
+        "new_issue_count": 0,
+        "merged_issue_count": 0,
+        "rejected_candidate_count": 0,
+        "notes": "initial and final counts reconciled"
+      }
+    ],
+    "discovery": {
+      "event_matrix_rows": 1,
+      "initial_issue_count": 1,
+      "final_issue_count": 1,
+      "added_root_causes": 0,
+      "merged_count": 0,
+      "removed_count": 0,
+      "excluded_candidates": []
+    },
+    "scenario_coverage": {
+      "happy_path": "checked",
+      "failure_fallback": "checked",
+      "cancel_back_close": "not_applicable: no cancel path in this requirement",
+      "duplicate_reentry_cache": "checked",
+      "retry_resume_recovery_compensation": "checked",
+      "async_first_frame_late_data": "not_applicable: no async first-frame field",
+      "cold_warm_background": "not_applicable: state is rebuilt per purchase",
+      "guest_login_account_switch": "checked",
+      "all_entry_points": "checked",
+      "all_channels_platforms": "checked",
+      "config_missing_invalid_compatibility": "checked"
+    }
+  },
+  "requirements": [
+    {
+      "id": "R-001",
+      "source": "PRD section 1 / tracking table row 2",
+      "requirement": "A new action_id is generated only after an explicit user action and propagated to the result event",
+      "platforms": ["Android"],
+      "kind": "analytics",
+      "event_or_action": "example_item_click -> example_request -> example_result",
+      "trigger": "generated only on a real user click; automatic continuation must not fabricate it",
+      "public_params": ["entry_surface", "page_instance_id"],
+      "private_params": ["action_id", "request_id"],
+      "dedup": "action_id is unique per explicit user action, not per request",
+      "correlation_ids": ["action_id", "request_id"],
+      "final_payload": "action_id is present in the click, request, and result payloads",
+      "scenarios": ["happy_path", "failure_fallback", "duplicate_reentry_cache", "retry_resume_recovery_compensation"],
+      "code_paths": ["FeatureFlowViewModel.swift:120-180"],
+      "conclusion": "defect",
+      "issue_ids": ["I-001"],
+      "notes": "automatic continuation skips the second explicit action"
+    }
+  ],
+  "issues": [
+    {
+      "id": "I-001",
+      "platform": "Android",
+      "priority": "P0",
+      "title": "Automatic continuation skips the second explicit action",
+      "repro": "trigger the flow -> wait for the async result -> observe whether it continues without another user action",
+      "current": "continues automatically without waiting for an explicit action",
+      "expected": "return to the confirmation state and generate a new action_id only after the user acts",
+      "impact": "the flow cannot correlate a user action with the request and result",
+      "source": "FeatureFlowViewModel.swift:120-180",
+      "evidence_class": "static",
+      "requirement_ids": ["R-001"],
+      "regression_status": "still_exists"
+    }
+  ]
+}
